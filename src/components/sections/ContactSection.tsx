@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { motion } from "framer-motion";
 import { AnimatedSection } from "@/components/AnimatedSection";
 import { Mail, Phone, MapPin, Send, Github, Linkedin } from "lucide-react";
@@ -6,7 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { useEmailJS } from "@/hooks/useEmailJS";
+import { useContactForm } from "@/hooks/useContactForm";
+import type { ContactInput } from "@/lib/contact-schema";
+
+type Field = keyof ContactInput;
 
 const contactInfo = [
   {
@@ -45,27 +47,18 @@ const socialLinks = [
 ];
 
 export function ContactSection() {
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    message: "",
-  });
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
-  const { sendEmail } = useEmailJS(); // ← le hook magique
+  const { values, errors, isSubmitting, setField, submit } = useContactForm();
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setIsSubmitting(true);
-
-    const result = await sendEmail(formData);
+    const result = await submit();
 
     if (result.success) {
       toast({
         title: "Message envoyé !",
         description: "Merci pour votre message. Je vous répondrai rapidement.",
       });
-      setFormData({ name: "", email: "", message: "" });
     } else {
       toast({
         title: "Erreur lors de l'envoi",
@@ -73,9 +66,24 @@ export function ContactSection() {
         variant: "destructive",
       });
     }
-
-    setIsSubmitting(false);
   };
+
+  const fieldProps = (field: Field) => ({
+    id: field,
+    name: field,
+    value: values[field] ?? "",
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      setField(field, e.target.value),
+    "aria-invalid": errors[field] ? true : undefined,
+    "aria-describedby": errors[field] ? `${field}-error` : undefined,
+  });
+
+  const renderError = (field: Field) =>
+    errors[field] ? (
+      <p id={`${field}-error`} role="alert" className="mt-1 text-sm text-destructive">
+        {errors[field]}
+      </p>
+    ) : null;
 
   return (
     <section id="contact" className="section-padding bg-muted/30">
@@ -170,7 +178,12 @@ export function ContactSection() {
 
           {/* Contact Form */}
           <AnimatedSection delay={0.2} direction="right">
-            <form onSubmit={handleSubmit} className="glass rounded-2xl p-6 md:p-8">
+            <form
+              onSubmit={handleSubmit}
+              noValidate
+              aria-label="Formulaire de contact"
+              className="glass rounded-2xl p-6 md:p-8"
+            >
               <h3 className="text-2xl font-bold mb-6">Envoyez-moi un message</h3>
               <div className="space-y-4">
                 <div>
@@ -178,42 +191,50 @@ export function ContactSection() {
                     Nom complet
                   </label>
                   <Input
-                    id="name"
+                    {...fieldProps("name")}
                     type="text"
+                    autoComplete="name"
                     placeholder="Votre nom"
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    maxLength={100}
                     required
                     className="bg-background/50"
                   />
+                  {renderError("name")}
                 </div>
                 <div>
                   <label htmlFor="email" className="block text-sm font-medium mb-2">
                     Email
                   </label>
                   <Input
-                    id="email"
+                    {...fieldProps("email")}
                     type="email"
+                    autoComplete="email"
                     placeholder="votre@email.com"
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    maxLength={254}
                     required
                     className="bg-background/50"
                   />
+                  {renderError("email")}
                 </div>
                 <div>
                   <label htmlFor="message" className="block text-sm font-medium mb-2">
                     Message
                   </label>
                   <Textarea
-                    id="message"
+                    {...fieldProps("message")}
                     placeholder="Votre message..."
                     rows={5}
-                    value={formData.message}
-                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                    maxLength={2000}
                     required
                     className="bg-background/50 resize-none"
                   />
+                  {renderError("message")}
+                </div>
+
+                {/* Honeypot anti-spam : invisible pour les humains et les lecteurs d'écran */}
+                <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+                  <label htmlFor="website">Site web</label>
+                  <input {...fieldProps("website")} type="text" tabIndex={-1} autoComplete="off" />
                 </div>
 
                 <Button

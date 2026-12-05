@@ -40,7 +40,7 @@ const testimonials = [
     role: "Encadrant Académique, ISIGK",
     content:
       "Un étudiant brillant doté d'une grande capacité d'apprentissage et d'une excellente maîtrise technique. Yassine fait preuve d'autonomie, de rigueur et d'un véritable esprit analytique dans la réalisation de ses projets, tout en démontrant de solides compétences en travail d'équipe et en communication.",
-    avatar: "KB",
+    avatar: "AK",
     rating: 5,
   },
 ];
