@@ -1,20 +1,23 @@
 import { motion } from "framer-motion";
 import { AnimatedSection } from "@/components/AnimatedSection";
-import { Github, ExternalLink, Trophy } from "lucide-react";
+import { Github, ExternalLink, Lock, Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { projects } from "@/data/projects";
+import { useLanguage } from "@/i18n/useLanguage";
 
 export function ProjectsSection() {
+  const { lang, t } = useLanguage();
+
   return (
     <section id="projects" className="section-padding bg-muted/30">
       <div className="container-custom">
         <AnimatedSection>
           <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-center mb-2 sm:mb-4">
-            Projets{" "}
-            <span className="text-gradient">Phares</span>
+            {t.projects.titleStart}{" "}
+            <span className="text-gradient">{t.projects.titleHighlight}</span>
           </h2>
           <p className="text-sm sm:text-base text-muted-foreground text-center max-w-2xl mx-auto mb-8 sm:mb-12 md:mb-16 px-4">
-            Une sélection de mes projets les plus significatifs.
+            {t.projects.subtitle}
           </p>
         </AnimatedSection>
 
@@ -50,10 +53,10 @@ export function ProjectsSection() {
                     >
                       <Trophy className="h-3 w-3 sm:h-4 sm:w-4 text-yellow-500 flex-shrink-0" />
                       <span className="font-bold hidden xs:inline">
-                        {project.award}
+                        {project.award[lang]}
                       </span>
                       <span className="font-bold inline xs:hidden">
-                        Bal des Projets
+                        {t.projects.awardShort}
                       </span>
                     </motion.div>
                   )}
@@ -75,7 +78,7 @@ export function ProjectsSection() {
 
                   {/* Description */}
                   <p className="text-xs sm:text-sm text-muted-foreground mb-4 flex-1 line-clamp-3">
-                    {project.description}
+                    {project.description[lang]}
                   </p>
 
                   {/* Technologies Loop - Responsive */}
@@ -131,25 +134,36 @@ export function ProjectsSection() {
 
                   {/* Links - Responsive buttons */}
                   <div className="flex gap-2">
-                    <Button
-                      asChild
-                      variant="outline"
-                      size="sm"
-                      className="flex-1 text-xs sm:text-sm group/btn"
-                    >
-                      <a
-                        href={project.github}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center justify-center gap-1 sm:gap-2"
+                    {project.github ? (
+                      <Button
+                        asChild
+                        variant="outline"
+                        size="sm"
+                        className="flex-1 text-xs sm:text-sm group/btn"
                       >
-                        <Github className="h-3 w-3 sm:h-4 sm:w-4 group-hover/btn:rotate-12 transition-transform" />
-                        <span className="hidden sm:inline">
-                          GitHub
-                        </span>
-                        <span className="sm:hidden">Code</span>
-                      </a>
-                    </Button>
+                        <a
+                          href={project.github}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center justify-center gap-1 sm:gap-2"
+                        >
+                          <Github className="h-3 w-3 sm:h-4 sm:w-4 group-hover/btn:rotate-12 transition-transform" />
+                          <span className="hidden sm:inline">
+                            GitHub
+                          </span>
+                          <span className="sm:hidden">{t.projects.code}</span>
+                        </a>
+                      </Button>
+                    ) : (
+                      // Same footprint as the button, but not interactive: the code is private.
+                      <p
+                        className="flex-1 h-9 rounded-md border border-dashed border-border flex items-center justify-center gap-1 sm:gap-2 text-xs sm:text-sm text-muted-foreground"
+                        title={t.projects.privateCodeHint(project.name)}
+                      >
+                        <Lock className="h-3 w-3 sm:h-4 sm:w-4" aria-hidden="true" />
+                        {t.projects.privateCode}
+                      </p>
+                    )}
                     {project.demo && (
                       <Button asChild size="sm" className="flex-1 text-xs sm:text-sm">
                         <a
@@ -157,10 +171,10 @@ export function ProjectsSection() {
                           target="_blank"
                           rel="noopener noreferrer"
                           className="flex items-center justify-center gap-1 sm:gap-2"
-                          aria-label={`Démo de ${project.name}`}
+                          aria-label={t.projects.demoOf(project.name)}
                         >
                           <ExternalLink className="h-3 w-3 sm:h-4 sm:w-4" />
-                          Démo
+                          {t.projects.demo}
                         </a>
                       </Button>
                     )}

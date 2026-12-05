@@ -63,8 +63,11 @@ describe("POST /api/contact", () => {
   it("returns 422 with field errors for invalid input", async () => {
     const res = await POST(request({ name: "A", email: "bad", message: "court" }));
     expect(res.status).toBe(422);
-    const body = (await res.json()) as { fieldErrors: Record<string, string> };
-    expect(Object.keys(body.fieldErrors).sort()).toEqual(["email", "message", "name"]);
+    const body = (await res.json()) as { error: string; fieldErrors: Record<string, string> };
+    expect(body).toEqual({
+      error: "invalid_data",
+      fieldErrors: { name: "name_min", email: "email_invalid", message: "message_min" },
+    });
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -78,6 +81,7 @@ describe("POST /api/contact", () => {
     for (let i = 0; i < 3; i++) expect((await POST(request(valid))).status).toBe(200);
     const res = await POST(request(valid));
     expect(res.status).toBe(429);
+    expect(await res.json()).toEqual({ error: "rate_limited" });
     // another client is not affected
     expect((await POST(request(valid, "198.51.100.7"))).status).toBe(200);
   });

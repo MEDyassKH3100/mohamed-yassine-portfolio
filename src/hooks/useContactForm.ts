@@ -2,11 +2,12 @@ import { useState } from "react";
 import {
   contactSchema,
   toFieldErrors,
+  type ContactErrorCode,
   type ContactFieldErrors,
   type ContactInput,
 } from "@/lib/contact-schema";
 
-export type SubmitResult = { success: true } | { success: false; message: string };
+export type SubmitResult = { success: true } | { success: false; code: ContactErrorCode };
 
 const EMPTY: ContactInput = { name: "", email: "", message: "", website: "" };
 
@@ -24,7 +25,7 @@ export function useContactForm() {
     const parsed = contactSchema.safeParse(values);
     if (!parsed.success) {
       setErrors(toFieldErrors(parsed.error));
-      return { success: false, message: "Veuillez corriger les champs indiqués." };
+      return { success: false, code: "invalid_data" };
     }
 
     setIsSubmitting(true);
@@ -34,20 +35,20 @@ export function useContactForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(parsed.data),
       });
-      const data: { error?: string; fieldErrors?: ContactFieldErrors } = await response
+      const data: { error?: ContactErrorCode; fieldErrors?: ContactFieldErrors } = await response
         .json()
         .catch(() => ({}));
 
       if (!response.ok) {
         if (data.fieldErrors) setErrors(data.fieldErrors);
-        return { success: false, message: data.error ?? "L'envoi a échoué." };
+        return { success: false, code: data.error ?? "send_failed" };
       }
 
       setValues(EMPTY);
       setErrors({});
       return { success: true };
     } catch {
-      return { success: false, message: "Impossible de joindre le serveur. Vérifiez votre connexion." };
+      return { success: false, code: "network" };
     } finally {
       setIsSubmitting(false);
     }

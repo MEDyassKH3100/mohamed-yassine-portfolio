@@ -7,6 +7,7 @@ test.describe("Portfolio", () => {
     expect(html).toContain('rel="canonical"');
     expect(html).toContain('"@type": "Person"');
     expect(html).toContain("MSAware"); // real content without JavaScript
+    expect(html).toContain("DAFIA Mobile");
   });
 
   test("loads without console errors", async ({ page }) => {
@@ -44,5 +45,20 @@ test.describe("Portfolio", () => {
 
     await expect(page.getByText("Message envoyé !", { exact: true })).toBeVisible();
     expect(payload).toMatchObject({ name: "Ada Lovelace", email: "ada@example.com" });
+  });
+});
+
+test.describe("Language switch", () => {
+  test("translates the page to English and remembers it", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Switch to English" }).first().click();
+
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.getByRole("heading", { name: "Featured Projects" })).toBeVisible();
+    await expect(page.getByText("DAFIA Mobile").first()).toBeVisible();
+
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "Send me a message" })).toBeAttached();
+    await expect(page.getByRole("button", { name: "Passer en français" }).first()).toBeVisible();
   });
 });

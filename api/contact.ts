@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { contactSchema, toFieldErrors } from "../src/lib/contact-schema";
+import { contactSchema, toFieldErrors, type ContactErrorCode } from "../src/lib/contact-schema";
 
 /**
  * POST /api/contact — Vercel serverless function (Web standard signature).
@@ -39,6 +39,10 @@ function json(body: unknown, status: number): Response {
   });
 }
 
+function fail(error: ContactErrorCode, status: number, extra?: Record<string, unknown>): Response {
+  return json({ error, ...extra }, status);
+}
+
 function clientIp(request: Request): string {
   const forwarded = request.headers.get("x-forwarded-for");
   return forwarded?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "unknown";
@@ -49,7 +53,7 @@ export async function POST(request: Request): Promise<Response> {
   try {
     body = await request.json();
   } catch {
-    return json({ error: "Requête invalide." }, 400);
+    return fail("invalid_request", 400);
   }
 
   const parsed = contactSchema.safeParse(body);
@@ -57,18 +61,18 @@ export async function POST(request: Request): Promise<Response> {
     const fieldErrors = toFieldErrors(parsed.error);
     // A filled honeypot means a bot: pretend success, send nothing.
     if (fieldErrors.website) return json({ ok: true }, 200);
-    return json({ error: "Données invalides.", fieldErrors }, 422);
+    return fail("invalid_data", 422, { fieldErrors });
   }
 
   if (isRateLimited(clientIp(request))) {
-    return json({ error: "Trop de messages envoyés. Réessayez dans quelques minutes." }, 429);
+    return fail("rate_limited", 429);
   }
 
   const { EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, EMAILJS_PUBLIC_KEY, EMAILJS_PRIVATE_KEY } =
     process.env;
   if (!EMAILJS_SERVICE_ID || !EMAILJS_TEMPLATE_ID || !EMAILJS_PUBLIC_KEY || !EMAILJS_PRIVATE_KEY) {
     console.error("[api/contact] Missing EmailJS environment variables");
-    return json({ error: "Service d'envoi indisponible." }, 500);
+    return fail("unavailable", 500);
   }
 
   const { name, email, message } = parsed.data;
@@ -95,11 +99,11 @@ export async function POST(request: Request): Promise<Response> {
 
     if (!upstream.ok) {
       console.error("[api/contact] EmailJS error", upstream.status, await upstream.text());
-      return json({ error: "L'envoi a échoué. Réessayez plus tard." }, 502);
+      return fail("send_failed", 502);
     }
   } catch (error) {
     console.error("[api/contact] EmailJS unreachable", error);
-    return json({ error: "L'envoi a échoué. Réessayez plus tard." }, 502);
+    return fail("send_failed", 502);
   }
 
   return json({ ok: true }, 200);

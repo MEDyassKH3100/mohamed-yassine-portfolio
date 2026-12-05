@@ -2,6 +2,8 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Toaster } from "@/components/ui/toaster";
+import { LanguageContext } from "@/i18n/context";
+import { translations } from "@/i18n/translations";
 import { ContactSection } from "./ContactSection";
 
 function setup() {
@@ -51,5 +53,34 @@ describe("ContactSection", () => {
     const honeypot = document.getElementById("website");
     expect(honeypot).toHaveAttribute("tabindex", "-1");
     expect(honeypot?.closest("[aria-hidden='true']")).not.toBeNull();
+  });
+});
+
+describe("ContactSection (English)", () => {
+  beforeEach(() => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}", { status: 429 })));
+  });
+
+  it("translates labels, field errors and API errors", async () => {
+    const user = userEvent.setup();
+    render(
+      <LanguageContext.Provider value={{ lang: "en", setLang: () => {}, t: translations.en }}>
+        <ContactSection />
+        <Toaster />
+      </LanguageContext.Provider>,
+    );
+
+    await user.click(screen.getByRole("button", { name: /send message/i }));
+    expect(screen.getByLabelText("Full name")).toHaveAccessibleDescription(
+      "Name must be at least 2 characters.",
+    );
+
+    await user.type(screen.getByLabelText("Full name"), "Ada Lovelace");
+    await user.type(screen.getByLabelText("Email"), "ada@example.com");
+    await user.type(screen.getByLabelText("Message"), "Hello, let's talk about a project.");
+    await user.click(screen.getByRole("button", { name: /send message/i }));
+
+    // 429 without an error code in the body falls back to the generic failure message
+    expect(await screen.findByText("Sending failed. Please try again later.")).toBeInTheDocument();
   });
 });

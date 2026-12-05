@@ -2,20 +2,23 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
+import { LanguageToggle } from "./LanguageToggle";
+import { useLanguage } from "@/i18n/useLanguage";
 import { Button } from "@/components/ui/button";
 
 const navLinks = [
-  { name: "Accueil", href: "#hero" },
-  { name: "À propos", href: "#about" },
-  { name: "Expérience", href: "#experience" },
-  { name: "Projets", href: "#projects" },
-  { name: "Témoignages", href: "#testimonials" },
-  { name: "Contact", href: "#contact" },
-];
+  { key: "home", href: "#hero" },
+  { key: "about", href: "#about" },
+  { key: "experience", href: "#experience" },
+  { key: "projects", href: "#projects" },
+  { key: "testimonials", href: "#testimonials" },
+  { key: "contact", href: "#contact" },
+] as const;
 
 export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { t } = useLanguage();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -60,7 +63,7 @@ export function Navbar() {
             <div className="hidden lg:flex items-center gap-1">
               {navLinks.map((link, index) => (
                 <motion.a
-                  key={link.name}
+                  key={link.key}
                   href={link.href}
                   onClick={(e) => {
                     e.preventDefault();
@@ -71,22 +74,24 @@ export function Navbar() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.1 }}
                 >
-                  {link.name}
+                  {t.nav[link.key]}
                 </motion.a>
               ))}
-              <div className="ml-4">
+              <div className="ml-4 flex items-center gap-1">
+                <LanguageToggle />
                 <ThemeToggle />
               </div>
             </div>
 
             {/* Mobile Menu Button */}
             <div className="flex items-center gap-2 lg:hidden">
+              <LanguageToggle />
               <ThemeToggle />
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                aria-label={isMobileMenuOpen ? "Fermer le menu" : "Ouvrir le menu"}
+                aria-label={isMobileMenuOpen ? t.nav.closeMenu : t.nav.openMenu}
                 aria-expanded={isMobileMenuOpen}
               >
                 {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -109,7 +114,7 @@ export function Navbar() {
             <div className="container-custom py-4">
               {navLinks.map((link, index) => (
                 <motion.a
-                  key={link.name}
+                  key={link.key}
                   href={link.href}
                   onClick={(e) => {
                     e.preventDefault();
@@ -120,7 +125,7 @@ export function Navbar() {
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: index * 0.05 }}
                 >
-                  {link.name}
+                  {t.nav[link.key]}
                 </motion.a>
               ))}
             </div>

@@ -2,17 +2,20 @@ import { motion } from "framer-motion";
 import { AnimatedSection } from "@/components/AnimatedSection";
 import { Quote, Star } from "lucide-react";
 import { testimonials } from "@/data/testimonials";
+import { useLanguage } from "@/i18n/useLanguage";
 
 export function TestimonialsSection() {
+  const { lang, t } = useLanguage();
+
   return (
     <section id="testimonials" className="section-padding">
       <div className="container-custom">
         <AnimatedSection>
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-center mb-4">
-            <span className="text-gradient">Témoignages</span>
+            <span className="text-gradient">{t.testimonials.title}</span>
           </h2>
           <p className="text-muted-foreground text-center max-w-2xl mx-auto mb-16">
-            Ce que disent les personnes avec qui j'ai travaillé.
+            {t.testimonials.subtitle}
           </p>
         </AnimatedSection>
 
@@ -43,7 +46,7 @@ export function TestimonialsSection() {
 
                 {/* Content */}
                 <p className="text-muted-foreground mb-6 relative z-10 italic">
-                  "{testimonial.content}"
+                  "{testimonial.content[lang]}"
                 </p>
 
                 {/* Author */}
@@ -54,7 +57,7 @@ export function TestimonialsSection() {
                   <div>
                     <h3 className="font-bold">{testimonial.name}</h3>
                     <p className="text-sm text-muted-foreground">
-                      {testimonial.role}
+                      {testimonial.role[lang]}
                     </p>
                   </div>
                 </div>

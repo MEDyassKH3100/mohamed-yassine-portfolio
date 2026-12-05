@@ -6,7 +6,7 @@
 
 Portfolio de **Junior Full Stack Engineer** : une page React pré-rendue au build et une API serverless pour le formulaire de contact. Le projet est testé de bout en bout et déployé sur Vercel.
 
-**🔗 Site : https://mohamed-yassine-portfolio.vercel.app** · [LinkedIn](https://www.linkedin.com/in/mohamed-yassine-khlaf-526ba725b/) · [CV (PDF)](public/Mohamed_Yassine_Khlaf_CV.pdf)
+**🔗 Site : https://mohamed-yassine-portfolio.vercel.app** · [LinkedIn](https://www.linkedin.com/in/mohamed-yassine-khlaf-526ba725b/) · [CV (PDF)](<public/Mohamed Yassine Khlaf - CV.pdf>)
 
 ![Aperçu du portfolio](docs/screenshot.webp)
 

@@ -1,17 +1,20 @@
 import { motion } from "framer-motion";
 import { Download, Github, Linkedin, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/i18n/useLanguage";
+import { CONTACT_EMAIL, CONTACT_PHONE, CV_DOWNLOAD_NAME, CV_URL } from "@/data/contact";
 
 const quickLinks = [
-  { name: "Accueil", href: "#hero" },
-  { name: "À propos", href: "#about" },
-  { name: "Expérience", href: "#experience" },
-  { name: "Projets", href: "#projects" },
-  { name: "Contact", href: "#contact" },
-];
+  { key: "home", href: "#hero" },
+  { key: "about", href: "#about" },
+  { key: "experience", href: "#experience" },
+  { key: "projects", href: "#projects" },
+  { key: "contact", href: "#contact" },
+] as const;
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
+  const { t } = useLanguage();
 
   const handleNavClick = (href: string) => {
     const element = document.querySelector(href);
@@ -31,29 +34,28 @@ export function Footer() {
               Mohamed Yassine Khlaf
             </motion.h3>
             <p className="text-muted-foreground mb-4">
-              Software Engineering Student passionné par le développement Full-Stack,
-              l'IA et le DevOps.
+              {t.footer.bio}
             </p>
             {/* Download CV Button */}
             <Button asChild variant="outline" className="group">
-              <a href="/Mohamed_Yassine_Khlaf_CV.pdf" download>
+              <a href={CV_URL} download={CV_DOWNLOAD_NAME} hrefLang="en" type="application/pdf">
                 <Download className="mr-2 h-4 w-4 group-hover:animate-bounce" />
-                Télécharger CV
+                {t.footer.downloadCv}
               </a>
             </Button>
           </div>
 
           {/* Quick Links */}
           <div>
-            <h4 className="font-bold mb-4">Navigation</h4>
+            <h4 className="font-bold mb-4">{t.footer.navigation}</h4>
             <ul className="space-y-2">
               {quickLinks.map((link) => (
-                <li key={link.name}>
+                <li key={link.key}>
                   <button
                     onClick={() => handleNavClick(link.href)}
                     className="text-muted-foreground hover:text-primary transition-colors link-underline"
                   >
-                    {link.name}
+                    {t.nav[link.key]}
                   </button>
                 </li>
               ))}
@@ -62,7 +64,7 @@ export function Footer() {
 
           {/* Social & Contact */}
           <div>
-            <h4 className="font-bold mb-4">Connectez-vous</h4>
+            <h4 className="font-bold mb-4">{t.footer.connect}</h4>
             <div className="flex gap-3 mb-4">
               <motion.a
                 href="https://github.com/MEDyassKH3100"
@@ -88,10 +90,10 @@ export function Footer() {
               </motion.a>
             </div>
             <p className="text-sm text-muted-foreground">
-              Email: mohamedyassine.khlaf@esprit.tn
+              {t.contact.email}: {CONTACT_EMAIL}
             </p>
             <p className="text-sm text-muted-foreground">
-              Tél: +216 95 962 777
+              {t.footer.phoneShort}: {CONTACT_PHONE}
             </p>
           </div>
         </div>
@@ -100,10 +102,11 @@ export function Footer() {
         <div className="pt-8 border-t border-border">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <p className="text-sm text-muted-foreground text-center md:text-left">
-              © {currentYear} Mohamed Yassine Khlaf. Tous droits réservés.
+              © {currentYear} Mohamed Yassine Khlaf. {t.footer.rights}
             </p>
             <p className="text-sm text-muted-foreground flex items-center gap-1">
-              Fait avec <Heart className="h-4 w-4 text-red-500 animate-pulse" /> en Tunisie
+              {t.footer.madeWith} <Heart className="h-4 w-4 text-red-500 animate-pulse" />{" "}
+              {t.footer.inTunisia}
             </p>
           </div>
         </div>

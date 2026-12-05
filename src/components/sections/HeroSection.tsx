@@ -2,8 +2,10 @@ import { motion } from "framer-motion";
 import { Github, Linkedin, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TypeWriterText } from "../TypeWriterText";
+import { useLanguage } from "@/i18n/useLanguage";
 
 export function HeroSection() {
+  const { lang, t } = useLanguage();
   const scrollToAbout = () => {
     document.querySelector("#about")?.scrollIntoView({ behavior: "smooth" });
   };
@@ -57,7 +59,7 @@ export function HeroSection() {
               <motion.img
                 src="/photo-profile-320.jpg"
                 srcSet="/photo-profile-320.jpg 2x, /photo-profile.jpg 3x"
-                alt="Photo de profil de Mohamed Yassine Khlaf"
+                alt={t.hero.photoAlt}
                 width={160}
                 height={160}
                 // React 18 only forwards the lowercase attribute (camelCase lands in React 19)
@@ -92,9 +94,8 @@ export function HeroSection() {
           className="mb-6"
         >
           <p className="text-lg md:text-xl lg:text-2xl text-muted-foreground font-medium">
-            Ingénieur logiciel |{" "}
-            <span className="text-primary">Développeur Full-Stack</span> |{" "}
-            Passionné d'IA et de Vision par Ordinateur
+            <span className="text-primary">{t.hero.title}</span> | {t.hero.tagline} |{" "}
+            {t.hero.interest}
           </p>
         </motion.div>
 
@@ -105,8 +106,10 @@ export function HeroSection() {
           transition={{ delay: 0.6, duration: 0.5 }}
           className="max-w-3xl mx-auto text-muted-foreground mb-8"
         >
+          {/* key: restart the typing effect when the language changes */}
           <TypeWriterText
-            text="Étudiant en ingénierie logicielle ponctuel et motivé, passionné par le développement mobile et web. Doté de compétences en leadership grâce à mes activités extrascolaires, je suis ouvert aux opportunités pour contribuer positivement."
+            key={lang}
+            text={t.hero.bio}
             className="text-base md:text-lg leading-relaxed"
           />
         </motion.div>
@@ -129,7 +132,7 @@ export function HeroSection() {
               rel="noopener noreferrer"
             >
               <Github className="mr-2 h-5 w-5 group-hover:rotate-12 transition-transform" />
-              Voir GitHub
+              {t.hero.github}
             </a>
           </Button>
           <Button
@@ -156,7 +159,7 @@ export function HeroSection() {
         className="absolute bottom-8 left-1/2 -translate-x-1/2 text-muted-foreground hover:text-primary transition-colors"
         animate={{ y: [0, 10, 0] }}
         transition={{ duration: 2, repeat: Infinity }}
-        aria-label="Défiler vers la section À propos"
+        aria-label={t.hero.scrollDown}
       >
         <ChevronDown className="h-8 w-8" />
       </motion.button>

@@ -27,7 +27,7 @@ describe("useContactForm", () => {
     await act(async () => {
       outcome = await result.current.submit();
     });
-    expect(outcome).toMatchObject({ success: false });
+    expect(outcome).toEqual({ success: false, code: "invalid_data" });
     expect(Object.keys(result.current.errors).sort()).toEqual(["email", "message", "name"]);
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -64,7 +64,7 @@ describe("useContactForm", () => {
 
   it("surfaces server-side field errors and message", async () => {
     fetchMock.mockResolvedValue(
-      jsonResponse({ error: "Données invalides.", fieldErrors: { email: "Adresse email invalide." } }, 422),
+      jsonResponse({ error: "invalid_data", fieldErrors: { email: "email_invalid" } }, 422),
     );
     const { result } = renderHook(() => useContactForm());
     fill(result);
@@ -72,8 +72,8 @@ describe("useContactForm", () => {
     await act(async () => {
       outcome = await result.current.submit();
     });
-    expect(outcome).toEqual({ success: false, message: "Données invalides." });
-    expect(result.current.errors.email).toBe("Adresse email invalide.");
+    expect(outcome).toEqual({ success: false, code: "invalid_data" });
+    expect(result.current.errors.email).toBe("email_invalid");
     expect(result.current.values.name).toBe("Ada Lovelace"); // input kept for retry
   });
 
@@ -85,7 +85,7 @@ describe("useContactForm", () => {
     await act(async () => {
       outcome = await result.current.submit();
     });
-    expect(outcome).toEqual({ success: false, message: "L'envoi a échoué." });
+    expect(outcome).toEqual({ success: false, code: "send_failed" });
   });
 
   it("reports network failures", async () => {
@@ -96,7 +96,7 @@ describe("useContactForm", () => {
     await act(async () => {
       outcome = await result.current.submit();
     });
-    expect(outcome).toMatchObject({ success: false, message: expect.stringContaining("serveur") });
+    expect(outcome).toEqual({ success: false, code: "network" });
     expect(result.current.isSubmitting).toBe(false);
   });
 });

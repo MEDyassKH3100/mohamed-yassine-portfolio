@@ -1,79 +1,21 @@
 import { motion } from "framer-motion";
 import { AnimatedSection } from "@/components/AnimatedSection";
-import {
-  GraduationCap,
-  Code,
-  Database,
-  Wrench,
-  Languages,
-  Users,
-} from "lucide-react";
-
-const education = [
-  {
-    school: "ESPRIT",
-    degree: "Ingénieur en Génie Logiciel",
-    period: "2023 - Présent",
-    location: "Ariana, Tunisie",
-  },
-  {
-    school: "ISIGK",
-    degree: "Licence en sciences de l'informatique ",
-    period: "2020 - 2023",
-    location: "Kairouan, Tunisie",
-  },
-  {
-    school: "Lycée Ibn Khaldoun",
-    degree: "Baccalauréat Sciences Expérimentales",
-    period: "2016 - 2020",
-    location: "Kairouan, Tunisie",
-  },
-];
-
-const skillCategories = [
-  {
-    title: "Langages",
-    icon: Code,
-    skills: ["Java", "JavaScript", "TypeScript", "Python", "C/C++", "Dart", "Swift", "Kotlin"],
-  },
-  {
-    title: "Front-end",
-    icon: Code,
-    skills: ["React", "Flutter", "Jetpack Compose", "SwiftUI", "Tailwind CSS", "Next.js"],
-  },
-  {
-    title: "Back-end",
-    icon: Database,
-    skills: ["Spring Boot", "Node.js", "NestJS", "Express", ".NET Core", "Flask"],
-  },
-  {
-    title: "Databases",
-    icon: Database,
-    skills: ["MySQL", "PostgreSQL", "MongoDB", "SQLite", "Firebase", "Supabase"],
-  },
-  {
-    title: "Outils & DevOps",
-    icon: Wrench,
-    skills: ["Git", "Docker", "GitHub Actions", "Trello", "Notion", "Jira"],
-  },
-];
-
-const languages = [
-  { name: "Arabe", level: "Natif", percentage: 100 },
-  { name: "Anglais", level: "Courant", percentage: 90 },
-  { name: "Français", level: "Courant", percentage: 85 },
-];
+import { GraduationCap, Code, Languages, Users } from "lucide-react";
+import { education, leadership, skillCategories, spokenLanguages } from "@/data/profile";
+import { useLanguage } from "@/i18n/useLanguage";
 
 export function AboutSection() {
+  const { lang, t } = useLanguage();
+
   return (
     <section id="about" className="section-padding bg-muted/30">
       <div className="container-custom">
         <AnimatedSection>
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-center mb-4">
-            À <span className="text-gradient">Propos</span>
+            {t.about.titleStart} <span className="text-gradient">{t.about.titleHighlight}</span>
           </h2>
           <p className="text-muted-foreground text-center max-w-2xl mx-auto mb-16">
-            Découvrez mon parcours académique, mes compétences techniques et mes expériences de leadership.
+            {t.about.subtitle}
           </p>
         </AnimatedSection>
 
@@ -82,7 +24,7 @@ export function AboutSection() {
           <div className="mb-16">
             <div className="flex items-center gap-3 mb-8">
               <GraduationCap className="h-6 w-6 text-primary" />
-              <h3 className="text-2xl font-bold">Éducation</h3>
+              <h3 className="text-2xl font-bold">{t.about.education}</h3>
             </div>
             <div className="relative">
               {/* Timeline line */}
@@ -91,7 +33,7 @@ export function AboutSection() {
               <div className="space-y-8">
                 {education.map((item, index) => (
                   <motion.div
-                    key={index}
+                    key={item.school}
                     initial={{ opacity: 0, x: index % 2 === 0 ? -50 : 50 }}
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true }}
@@ -105,9 +47,9 @@ export function AboutSection() {
                     <div className={`ml-8 md:ml-0 md:w-1/2 ${index % 2 === 0 ? "md:pl-8" : "md:pr-8 md:text-right"}`}>
                       <div className="glass p-6 rounded-xl card-hover">
                         <h4 className="text-xl font-bold text-primary">{item.school}</h4>
-                        <p className="font-medium">{item.degree}</p>
+                        <p className="font-medium">{item.degree[lang]}</p>
                         <p className="text-sm text-muted-foreground">{item.period}</p>
-                        <p className="text-sm text-muted-foreground">{item.location}</p>
+                        <p className="text-sm text-muted-foreground">{item.location[lang]}</p>
                       </div>
                     </div>
                   </motion.div>
@@ -122,12 +64,12 @@ export function AboutSection() {
           <div className="mb-16">
             <div className="flex items-center gap-3 mb-8">
               <Code className="h-6 w-6 text-primary" />
-              <h3 className="text-2xl font-bold">Compétences Techniques</h3>
+              <h3 className="text-2xl font-bold">{t.about.skills}</h3>
             </div>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
               {skillCategories.map((category, index) => (
                 <motion.div
-                  key={category.title}
+                  key={category.title.en}
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
@@ -136,7 +78,7 @@ export function AboutSection() {
                 >
                   <div className="flex items-center gap-2 mb-4">
                     <category.icon className="h-5 w-5 text-primary" />
-                    <h4 className="font-bold">{category.title}</h4>
+                    <h4 className="font-bold">{category.title[lang]}</h4>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {category.skills.map((skill) => (
@@ -160,20 +102,20 @@ export function AboutSection() {
             <div className="glass p-6 rounded-xl h-full">
               <div className="flex items-center gap-3 mb-6">
                 <Languages className="h-6 w-6 text-primary" />
-                <h3 className="text-xl font-bold">Langues</h3>
+                <h3 className="text-xl font-bold">{t.about.languages}</h3>
               </div>
               <div className="space-y-4">
-                {languages.map((lang) => (
-                  <div key={lang.name}>
+                {spokenLanguages.map((language) => (
+                  <div key={language.name.en}>
                     <div className="flex justify-between mb-2">
-                      <span className="font-medium">{lang.name}</span>
-                      <span className="text-muted-foreground text-sm">{lang.level}</span>
+                      <span className="font-medium">{language.name[lang]}</span>
+                      <span className="text-muted-foreground text-sm">{language.level[lang]}</span>
                     </div>
                     <div className="h-2 bg-muted rounded-full overflow-hidden">
                       <motion.div
                         className="h-full bg-gradient-to-r from-primary to-blue-500 rounded-full"
                         initial={{ width: 0 }}
-                        whileInView={{ width: `${lang.percentage}%` }}
+                        whileInView={{ width: `${language.percentage}%` }}
                         viewport={{ once: true }}
                         transition={{ duration: 1, delay: 0.2 }}
                       />
@@ -188,17 +130,17 @@ export function AboutSection() {
             <div className="glass p-6 rounded-xl h-full">
               <div className="flex items-center gap-3 mb-6">
                 <Users className="h-6 w-6 text-primary" />
-                <h3 className="text-xl font-bold">Leadership</h3>
+                <h3 className="text-xl font-bold">{t.about.leadership}</h3>
               </div>
               <div className="space-y-4">
-                <div className="border-l-4 border-primary pl-4">
-                  <h4 className="font-bold text-lg">Tunivisions</h4>
-                  <p className="text-muted-foreground text-sm">2018 - 2023</p>
-                  <p className="mt-2 text-muted-foreground">
-                    Participation active dans l'organisation d'événements culturels et éducatifs.
-                    Développement de compétences en communication, gestion d'équipe et coordination de projets.
-                  </p>
-                </div>
+                {leadership.map((item) => (
+                  <div key={item.organization} className="border-l-4 border-primary pl-4">
+                    <h4 className="font-bold text-lg">{item.organization}</h4>
+                    <p className="text-primary font-medium">{item.role[lang]}</p>
+                    <p className="text-muted-foreground text-sm">{item.period}</p>
+                    <p className="mt-2 text-muted-foreground">{item.description[lang]}</p>
+                  </div>
+                ))}
               </div>
             </div>
           </AnimatedSection>

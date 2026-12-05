@@ -3,6 +3,7 @@ import { MotionConfig } from "framer-motion";
 import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { DynamicBackground } from "@/components/DynamicBackground";
+import { LanguageProvider } from "@/i18n/LanguageProvider";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 
@@ -13,14 +14,16 @@ import NotFound from "./pages/NotFound";
 const App = () => (
   <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
     {/* Honour the OS "reduce motion" setting for every framer-motion animation */}
-    <MotionConfig reducedMotion="user">
-      <DynamicBackground />
-      <Toaster />
-      <Routes>
-        <Route path="/" element={<Index />} />
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-    </MotionConfig>
+    <LanguageProvider>
+      <MotionConfig reducedMotion="user">
+        <DynamicBackground />
+        <Toaster />
+        <Routes>
+          <Route path="/" element={<Index />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </MotionConfig>
+    </LanguageProvider>
   </ThemeProvider>
 );
 

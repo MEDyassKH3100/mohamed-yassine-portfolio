@@ -11,6 +11,8 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
     trace: "retain-on-failure",
+    // The site follows the browser language: pin French so assertions are deterministic.
+    locale: "fr-FR",
   },
   projects: [
     {
