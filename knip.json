@@ -1,6 +1,19 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
-  "entry": ["src/main.tsx", "src/entry-server.tsx", "api/*.ts", "scripts/*.mjs"],
-  "project": ["src/**/*.{ts,tsx}", "api/**/*.ts", "scripts/**/*.mjs"],
-  "ignore": ["src/components/ui/**"]
+  "entry": [
+    "src/entry-server.tsx",
+    "api/*.ts",
+    "scripts/*.mjs",
+    "e2e/**/*.ts",
+    "**/*.test.{ts,tsx}"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx}",
+    "api/**/*.ts",
+    "scripts/**/*.mjs",
+    "e2e/**/*.ts"
+  ],
+  "ignore": [
+    "src/components/ui/**"
+  ]
 }

@@ -19,5 +19,5 @@
     "noFallthroughCasesInSwitch": true,
     "types": ["node"]
   },
-  "include": ["vite.config.ts", "api"]
+  "include": ["vite.config.ts", "vitest.config.ts", "playwright.config.ts", "api", "e2e"]
 }
