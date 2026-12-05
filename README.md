@@ -1,73 +1,105 @@
-# Welcome to your Lovable project
+# Mohamed Yassine Khlaf — Portfolio
 
-## Project info
+[![CI](https://github.com/MEDyassKH3100/mohamed-yassine-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/MEDyassKH3100/mohamed-yassine-portfolio/actions/workflows/ci.yml)
+![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178c6)
+![Lighthouse](https://img.shields.io/badge/Lighthouse-A11y%20100%20%C2%B7%20SEO%20100%20%C2%B7%20BP%20100-0cce6b)
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+Portfolio de **Junior Full Stack Engineer** : une page React pré-rendue au build et une API serverless pour le formulaire de contact. Le projet est testé de bout en bout et déployé sur Vercel.
 
-## How can I edit this code?
+**🔗 Site : https://mohamed-yassine-portfolio.vercel.app** · [LinkedIn](https://www.linkedin.com/in/mohamed-yassine-khlaf-526ba725b/) · [CV (PDF)](public/Mohamed_Yassine_Khlaf_CV.pdf)
 
-There are several ways of editing your application.
+![Aperçu du portfolio](docs/screenshot.webp)
 
-**Use Lovable**
+## Stack
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+| Couche | Technologies |
+|---|---|
+| Frontend | React 18, TypeScript (strict), Vite, Tailwind CSS, shadcn/ui, Framer Motion |
+| Backend | Fonction serverless Vercel (`api/contact.ts`), Zod, EmailJS REST API |
+| Rendu | Pré-rendu au build (SSG) + hydratation côté client |
+| Qualité | Vitest, Testing Library, Playwright, ESLint, knip |
+| CI/CD | GitHub Actions, Vercel |
 
-Changes made via Lovable will be committed automatically to this repo.
+## Architecture
 
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+```mermaid
+flowchart LR
+  subgraph Build["npm run build"]
+    A[vite build<br/>bundle client] --> C[scripts/prerender.mjs]
+    B[vite build --ssr<br/>entry-server.tsx] --> C
+    C --> D[dist/index.html<br/>HTML pré-rendu]
+  end
+  D --> E[Navigateur<br/>hydrateRoot]
+  E -- "POST /api/contact" --> F[api/contact.ts<br/>Zod · honeypot · rate limit]
+  F -- "clé privée (serveur)" --> G[(EmailJS)]
 ```
 
-**Edit a file directly in GitHub**
+### Choix techniques
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+- **Un schéma de validation partagé.** [`src/lib/contact-schema.ts`](src/lib/contact-schema.ts) est utilisé par le formulaire, pour afficher les erreurs tout de suite, et par l'API, qui fait foi. Les règles ne peuvent donc pas diverger.
+- **Aucun secret dans le navigateur.** L'e-mail part du serveur avec la clé privée EmailJS. Les variables `EMAILJS_*` n'ont volontairement pas le préfixe `VITE_`, qui les intégrerait au JavaScript public.
+- **Protection anti-spam progressive.** Validation stricte, honeypot (un bot reçoit un faux succès), puis limitation à 3 messages par IP toutes les 10 minutes.
+- **Pré-rendu plutôt que migration vers un framework SSR.** Pour une seule page, un pré-rendu au build (environ 30 lignes, [`scripts/prerender.mjs`](scripts/prerender.mjs)) donne aux robots et aux aperçus de liens un vrai contenu, sans ajouter de serveur.
+- **Le contenu est séparé de l'interface.** Projets, expériences et témoignages sont des données typées dans [`src/data/`](src/data/).
+- **Accessibilité et mouvement.** Les animations respectent `prefers-reduced-motion`. L'effet machine à écrire réserve sa hauteur (pas de décalage de mise en page) et expose le texte complet aux lecteurs d'écran.
 
-**Use GitHub Codespaces**
+## Qualité, mesurée
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+| Indicateur | Résultat |
+|---|---|
+| Lighthouse mobile | Accessibilité **100** · SEO **100** · Bonnes pratiques **100** |
+| Core Web Vitals (lab, CPU 4× + Fast 4G) | LCP **1,3 s** · CLS **0** |
+| Tests | 27 tests unitaires et d'intégration · 4 scénarios e2e × 2 appareils |
+| Couverture du parcours contact | 100 % des lignes |
+| Bundle JS | ~135 kB gzip |
 
-## What technologies are used for this project?
+## Démarrer en local
 
-This project is built with:
+Prérequis : Node.js 22.
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+```bash
+npm ci
+cp .env.example .env.local   # renseigner les clés EmailJS (voir ci-dessous)
+npm run dev                  # http://localhost:8080 (sert aussi /api/contact)
+```
 
-## How can I deploy this project?
+### Variables d'environnement
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+| Variable | Rôle |
+|---|---|
+| `EMAILJS_SERVICE_ID` | Service EmailJS |
+| `EMAILJS_TEMPLATE_ID` | Template du message |
+| `EMAILJS_PUBLIC_KEY` | Clé publique du compte |
+| `EMAILJS_PRIVATE_KEY` | Clé privée, **serveur uniquement** |
 
-## Can I connect a custom domain to my Lovable project?
+Dans EmailJS, Account → Security, activez « Allow EmailJS API for non-browser applications » et « Use Private Key ». En production, définissez ces variables dans Vercel → Settings → Environment Variables.
 
-Yes, you can!
+## Scripts
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+| Commande | Action |
+|---|---|
+| `npm run dev` | Serveur de dev (Vite + API) |
+| `npm run build` | Build client + SSR + pré-rendu |
+| `npm run preview` | Sert le build de production |
+| `npm run lint` / `npm run typecheck` | ESLint / TypeScript strict |
+| `npm test` / `npm run test:coverage` | Vitest (avec seuils de couverture) |
+| `npm run test:e2e` | Playwright sur le build pré-rendu |
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+## Structure
+
+```
+api/                 Fonction serverless /api/contact (+ tests)
+e2e/                 Tests Playwright
+scripts/             Pré-rendu au build
+src/
+  components/        Sections de la page et composants UI
+  data/              Contenu typé (projets, expériences, témoignages)
+  hooks/             useContactForm, toasts
+  lib/               Schéma de contact partagé, utilitaires
+  entry-server.tsx   Rendu statique utilisé par le pré-rendu
+  main.tsx           Hydratation côté client
+```
+
+## Contact
+
+Le plus simple est le [formulaire du site](https://mohamed-yassine-portfolio.vercel.app/#contact), sinon [LinkedIn](https://www.linkedin.com/in/mohamed-yassine-khlaf-526ba725b/).
