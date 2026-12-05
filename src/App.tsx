@@ -1,4 +1,5 @@
 import { Routes, Route } from "react-router-dom";
+import { MotionConfig } from "framer-motion";
 import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { DynamicBackground } from "@/components/DynamicBackground";
@@ -11,12 +12,15 @@ import NotFound from "./pages/NotFound";
  */
 const App = () => (
   <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
-    <DynamicBackground />
-    <Toaster />
-    <Routes>
-      <Route path="/" element={<Index />} />
-      <Route path="*" element={<NotFound />} />
-    </Routes>
+    {/* Honour the OS "reduce motion" setting for every framer-motion animation */}
+    <MotionConfig reducedMotion="user">
+      <DynamicBackground />
+      <Toaster />
+      <Routes>
+        <Route path="/" element={<Index />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </MotionConfig>
   </ThemeProvider>
 );
 

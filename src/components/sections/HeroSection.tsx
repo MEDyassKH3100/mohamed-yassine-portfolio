@@ -55,8 +55,14 @@ export function HeroSection() {
             {/* Conteneur d'image au-dessus du fond bleu pour éviter la teinte */}
             <div className="relative z-10 w-40 h-40 rounded-full overflow-hidden border-4 border-black/60 shadow-[0_0_40px_rgba(59,130,246,0.18)]">
               <motion.img
-                src="/photo-profile.jpg"
+                src="/photo-profile-320.jpg"
+                srcSet="/photo-profile-320.jpg 2x, /photo-profile.jpg 3x"
                 alt="Photo de profil de Mohamed Yassine Khlaf"
+                width={160}
+                height={160}
+                // React 18 only forwards the lowercase attribute (camelCase lands in React 19)
+                {...{ fetchpriority: "high" }}
+                decoding="async"
                 className="w-full h-full object-cover"
                 initial={{ scale: 1 }}
                 whileHover={{ scale: 1.12 }}
